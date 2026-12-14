@@ -7,7 +7,6 @@ import {
     WebcInit,
     WebcPeerData,
     WebcReject,
-    PeerConnectRequest,
 } from "./types";
 import globalComms from "./globalComms";
 import { ObjectId } from "mongodb";
@@ -593,32 +592,4 @@ export async function relayWebcLocal(peerId: string, pin: string, addresses: str
         notifyPeer(currentPeer.peerId, 'webc_peer_data', messageForCurrent),
         notifyPeer(otherPeer.peerId, 'webc_peer_data', messageForOther),
     ]);
-}
-
-export async function requestPeerConnect(
-    sourcePeerId: string | ObjectId,
-    targetPeer: Peer,
-    addresses: string[],
-    port: number
-): Promise<void> {
-    // Get source peer's fingerprint
-    const sourceFingerprint = await mcdb.getPeerFingerprint(sourcePeerId);
-    if (!sourceFingerprint) {
-        throw CustomError.generic('Source peer fingerprint not found');
-    }
-
-    // Check if target peer is online
-    const isOnline = await checkPeerOnline(objectIdtoStr(targetPeer._id));
-    if (!isOnline) {
-        throw CustomError.generic('Target peer is not online');
-    }
-
-    // Send connect request to target peer
-    const connectRequest: PeerConnectRequest = {
-        fingerprint: sourceFingerprint,
-        addresses,
-        port,
-    };
-
-    await notifyPeer(targetPeer._id, 'connect_request', connectRequest);
 }

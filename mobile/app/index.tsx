@@ -5,7 +5,6 @@ import { useAppState } from '@/hooks/useAppState';
 import { UIText } from '@/components/ui/UIText';
 import { UIHeaderButton } from '@/components/ui/UIHeaderButton';
 import { UIScrollView } from '@/components/ui/UIScrollView';
-import { UIView } from '@/components/ui/UIView';
 import { UIIcon } from '@/components/ui/UIIcon';
 import { DeviceTile } from '@/components/DeviceTile';
 import { UIButton } from '@/components/ui/UIButton';
@@ -14,12 +13,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { PeerInfo } from 'shared/types';
 import { isGlassEnabled, getAppName, getBottomPadding } from '@/lib/utils';
 import { useAccountState } from '@/hooks/useAccountState';
-import { useDiscoverable } from '@/hooks/useDiscoverable';
 import { useThemeColor } from '@/hooks/useThemeColor';
 import InstallLinkModal from '@/components/InstallLinkModal';
 
 function DiscoverableSection() {
-  const { isDiscoverable, isWebActive, isLocalActive, isWebEnabled, isLocalEnabled } = useDiscoverable();
+  const { isLinked, serverConnected } = useAccountState();
+  const isDiscoverable = isLinked && serverConnected;
   const highlightColor = useThemeColor({}, 'highlight');
   const [deviceName, setDeviceName] = useState<string>('This Device');
 
@@ -30,38 +29,14 @@ function DiscoverableSection() {
   }, []);
 
   const getHeroSubtitle = (): string => {
-    if (!isLocalEnabled && !isWebEnabled) {
-      return 'No connections allowed.';
+    if (!isLinked) {
+      return 'Sign in to connect to your other devices.';
     }
     if (isDiscoverable) {
-      let onTxt = '';
-      if (isLocalActive && !isWebActive) {
-        onTxt = 'on this network';
-      } else if (!isLocalActive && isWebActive) {
-        onTxt = 'on web';
-      }
-      if (onTxt) {
-        onTxt += ' ';
-      }
-      return `Discoverable ${onTxt}as "${deviceName}".`;
+      return `Discoverable as "${deviceName}".`;
     }
-    return 'Turn on Wi-Fi or mobile data.';
+    return 'Connect to the account server to become discoverable.';
   };
-
-  const getWarningMessage = (): string | null => {
-    if (!isLocalEnabled && !isWebEnabled) {
-      return 'Please enable at least one connection method to make your device discoverable.';
-    }
-    if (!isLocalEnabled) {
-      return 'Local Network is disabled. Devices on the same network may have trouble discovering this device.';
-    }
-    if (!isWebEnabled) {
-      return 'Web Connect is disabled. Devices not on the same Wi-Fi won\'t be able to discover this device.';
-    }
-    return null;
-  };
-
-  const warningMessage = getWarningMessage();
 
   return (
     <>
@@ -81,14 +56,6 @@ function DiscoverableSection() {
           {getHeroSubtitle()}
         </UIText>
       </View>
-      {warningMessage && (
-        <UIView themeColor="backgroundSecondary" style={styles.warningCard}>
-          <UIIcon name="exclamationmark.triangle" size={24} themeColor="textSecondary" />
-          <UIText size="sm" color="textSecondary" style={{ flex: 1 }}>
-            {warningMessage}
-          </UIText>
-        </UIView>
-      )}
     </>
   );
 }
@@ -223,15 +190,6 @@ const styles = StyleSheet.create({
     marginVertical: 10,
     padding: 20,
     alignItems: 'center',
-  },
-  warningCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    marginBottom: 10,
-    borderRadius: 16,
-    gap: 12,
   },
   section: {
     marginVertical: 15,

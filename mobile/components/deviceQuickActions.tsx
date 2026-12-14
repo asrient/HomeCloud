@@ -4,7 +4,6 @@ import { UIText } from "./ui/UIText";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useBatteryInfo, useClipboard, useMediaPlayback, useScreenLock, useVolume } from "@/hooks/useSystemState";
 import { useAppState } from "@/hooks/useAppState";
-import { ConnectionType } from "@/lib/types";
 import { ActivityIndicator, Alert, Platform, View } from "react-native";
 import { UIButton } from "./ui/UIButton";
 import { UIView } from "./ui/UIView";
@@ -233,7 +232,7 @@ export function DeviceQuickActions({ peerInfo, fingerprint, onNavigate }: Device
     const connectionLabel = useMemo(() => {
         if (!deviceFingerprint) return 'This device';
         if (!deviceConnection) return 'Offline';
-        return deviceConnection.connectionType === ConnectionType.LOCAL ? 'Local Network' : 'Web Connect';
+        return 'Web Connect';
     }, [deviceFingerprint, deviceConnection]);
 
     const batteryLabel = useMemo(() => {
@@ -297,7 +296,7 @@ export function DeviceQuickActions({ peerInfo, fingerprint, onNavigate }: Device
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 8, maxWidth: 500, alignSelf: 'center', width: '100%' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <UIIcon
-                    name={!deviceFingerprint ? 'personalhotspot' : deviceConnection ? (deviceConnection.connectionType === ConnectionType.LOCAL ? 'personalhotspot' : 'network') : 'personalhotspot.slash'}
+                    name={!deviceFingerprint ? 'personalhotspot' : deviceConnection ? 'network' : 'personalhotspot.slash'}
                     size={14}
                     themeColor="text"
                 />

@@ -10,8 +10,6 @@ import { AccountService } from "shared/accountService";
 import { ScreenService } from "shared/screenService";
 import CryptoImpl from "nodeShared/cryptoImpl";
 import NodeConfigStorage from "nodeShared/configStorage";
-import TCPInterface from "nodeShared/tcpInterface";
-import Discovery from "nodeShared/discovery";
 import { NodePhotosService } from "nodeShared/photos/photosService";
 import { HttpClient_, WebSocket_ } from "nodeShared/netCompat";
 import NodeTerminalService from "nodeShared/terminal/terminalService";
@@ -76,8 +74,6 @@ console.log(`
 
 const API_SERVER_URL = option('api-url', 'API_SERVER_URL') || 'https://homecloudapi.asrient.com';
 const WS_SERVER_URL = deriveWsUrl(API_SERVER_URL);
-
-const TCP_PORT = parseInt(option('port', 'TCP_PORT') || '7736');
 
 const cryptoModule = new CryptoImpl();
 
@@ -159,7 +155,6 @@ class ServerServiceController extends ServiceController {
         await this.workflow.init();
         this.net.init(new Map<ConnectionType, ConnectionInterface>(
             [
-                [ConnectionType.LOCAL, new TCPInterface(TCP_PORT, new Discovery(TCP_PORT))],
                 [ConnectionType.WEB, new ServerWebcInterface()]
             ]
         ));

@@ -1,6 +1,6 @@
 import { WebcInterface } from "shared/webcInterface";
 import { DatagramCompat } from "shared/compat";
-import { filterValidBonjourIps } from "shared/utils";
+import { filterLocalIps } from "shared/utils";
 import { getIpAddressAsync } from 'expo-network';
 import SupermanModule from "../../modules/superman";
 
@@ -147,18 +147,8 @@ export default class MobileWebcInterface extends WebcInterface {
     }
 
     protected override async getLocalAddresses(): Promise<string[]> {
-        // Get address directly from expo-network — no dependency on LOCAL/TCP
-        try {
-            const ipAddr = await getIpAddressAsync();
-            if (ipAddr && ipAddr !== '0.0.0.0') {
-                const filtered = filterValidBonjourIps([ipAddr]);
-                if (filtered.length > 0) return filtered;
-            }
-        } catch (err) {
-            console.warn('[MobileWebcInterface] Failed to get IP from expo-network:', err);
-        }
-        // Fallback to base implementation (LOCAL interface)
-        return super.getLocalAddresses();
+        const ipAddr = await getIpAddressAsync();
+        return filterLocalIps([ipAddr]);
     }
 
     override async start(): Promise<void> {

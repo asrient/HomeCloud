@@ -30,7 +30,7 @@ To connect another device, install HomeCloud on your new device and **sign in wi
 
 ### On the Same Network (Home/Office WiFi)
 
-When your devices are on the same WiFi network, they find each other **automatically** using local network discovery. No internet connection is needed, everything happens directly between your devices over your local network.
+When your devices are on the same WiFi network, Web Connect uses the account server to exchange their local addresses and establish a direct UDP connection. Both devices must be signed in and online, even on the same network. Once connected, your data travels directly over your local network, not through the server.
 
 On iOS, you may see a prompt asking to allow HomeCloud to find devices on your local network, tap **Allow**.
 
@@ -55,7 +55,8 @@ Once your devices are connected, you can:
 **Devices not finding each other on the same WiFi?**
 - Make sure both devices are on the same network.
 - On iOS, check that local network permission is granted (Settings → HomeCloud → Local Network).
-- On Android, ensure WiFi multicast is not blocked by your router.
+- Make sure both devices are signed in and online.
+- Check that your router allows direct UDP traffic between devices.
 - Try restarting the app on both devices.
 
 **OTP email not arriving?**

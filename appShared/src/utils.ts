@@ -88,15 +88,6 @@ export function isIpV4(address: string): boolean {
   return ipv4Regex.test(address);
 }
 
-export function isSameNetwork(netA: string, netB: string): boolean {
-  const partsA = netA.split('.').map(part => parseInt(part, 10));
-  const partsB = netB.split('.').map(part => parseInt(part, 10));
-  if (partsA.length !== 4 || partsB.length !== 4) {
-    return false;
-  }
-  return partsA[0] === partsB[0] && partsA[1] === partsB[1];
-}
-
 /* 
 Check if an IP address is in a local/private range
 VALID RANGES:
@@ -130,7 +121,7 @@ export function sleep(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-export function filterValidBonjourIps(addresses: string[]): string[] {
+export function filterLocalIps(addresses: string[]): string[] {
   return addresses.filter(addr => isLocalIp(addr) && !isLoopbackIp(addr));
 }
 

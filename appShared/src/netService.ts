@@ -1,8 +1,8 @@
 import { Service, serviceStartMethod, serviceStopMethod, RPCController, getMethodInfo, assertServiceRunning, RPCControllerProxy } from "./servicePrimatives";
-import { GenericDataChannel, PeerCandidate, ConnectionType, MethodContext, ConnectionInfo, SignalEvent, CON_IFACE_PREF_KEY } from "./types";
+import { GenericDataChannel, PeerCandidate, ConnectionType, MethodContext, ConnectionInfo, SignalEvent } from "./types";
 import { RPCPeer } from "./rpc";
 import Signal, { SignalNodeRef } from "./signals";
-import { filterValidBonjourIps, sleep, fp } from "./utils";
+import { fp } from "./utils";
 
 let rpcCounter = 0;
 
@@ -21,7 +21,7 @@ export abstract class ConnectionInterface {
     abstract onCandidateAvailable(callback: (candidate: PeerCandidate) => void): void;
 
     isSecure: boolean;
-    /** Lower number = higher priority. Local=1, Web=2. */
+    /** Lower number = higher priority. */
     priority: number = 2;
 
     abstract start(): Promise<void>;
@@ -29,13 +29,6 @@ export abstract class ConnectionInterface {
 
     abstract isActive(): boolean;
 
-    getServicePort(): number | null {
-        return null;
-    }
-
-    getServiceAddresses(): string[] {
-        return [];
-    }
 }
 
 class ServiceControllerProxyFactory {
@@ -287,43 +280,6 @@ export class NetService extends Service {
         return null;
     }
 
-    /**
-     * Check if a connection interface is enabled via user preference.
-     * Defaults to true if no preference is set.
-     */
-    public isConnectionInterfaceEnabled(type: ConnectionType): boolean {
-        const localSc = modules.getLocalServiceController();
-        const value = localSc.app.getUserPreferenceSync(CON_IFACE_PREF_KEY + type);
-        return value !== false; // default true
-    }
-
-    /**
-     * Enable or disable a connection interface.
-     * Starts or stops the interface immediately and persists the preference.
-     */
-    public async setConnectionInterfaceEnabled(type: ConnectionType, enabled: boolean): Promise<void> {
-        const localSc = modules.getLocalServiceController();
-        await localSc.app.setUserPreference(CON_IFACE_PREF_KEY + type, enabled);
-        const connectionInterface = this.connectionInterfaces.get(type);
-        if (!connectionInterface) return;
-        if (enabled && !connectionInterface.isActive()) {
-            await connectionInterface.start();
-        } else if (!enabled && connectionInterface.isActive()) {
-            await connectionInterface.stop();
-        }
-    }
-
-    /**
-     * Get the enabled/disabled status of all connection interfaces.
-     */
-    public getConnectionInterfaceStatuses(): { type: ConnectionType; enabled: boolean }[] {
-        const statuses: { type: ConnectionType; enabled: boolean }[] = [];
-        for (const type of this.connectionInterfaces.keys()) {
-            statuses.push({ type, enabled: this.isConnectionInterfaceEnabled(type) });
-        }
-        return statuses;
-    }
-
     private async createConnection<T extends RPCController>(fingerprint: string) {
         const signal = this.setupConnectionLock(fingerprint);
         const candidates = await this.getCandidates(fingerprint);
@@ -365,15 +321,6 @@ export class NetService extends Service {
                     }
                 }
             }
-        }
-        // No connection could be established, trigger brokered local connect as last resort
-        try {
-            console.log(`[NetService] Trying brokered local connect for ${fp(fingerprint)}`);
-            await this.requestConnectLocal(fingerprint);
-            // Sleep for a short while to allow incoming connection to arrive and resolve the lock
-            await sleep(6000);
-        } catch (error) {
-            console.error(`[NetService] Error requesting brokered local connect for ${fp(fingerprint)}:`, error);
         }
         if (this.connectionLock.has(fingerprint) && this.connectionLock.get(fingerprint) === signal) {
             signal.dispatch(new Error('ERR_CONNECTION_FAILED'));
@@ -640,32 +587,6 @@ export class NetService extends Service {
         this.reconnectTimers.set(fingerprint, timer);
     }
 
-    async requestConnectLocal(fingerprint: string): Promise<void> {
-        const tcpInterface = this.getConnectionInterface(ConnectionType.LOCAL);
-        if (!tcpInterface || !tcpInterface.isActive()) {
-            console.warn('[NetService] Cannot request local connect, TCP interface not available or inactive.');
-            return;
-        }
-        const addresses = filterValidBonjourIps(tcpInterface.getServiceAddresses());
-        const port = tcpInterface.getServicePort();
-        if (addresses.length === 0 || !port) {
-            console.warn('[NetService] Cannot request local connect, no local addresses or port available.');
-            return;
-        }
-        const localSc = modules.getLocalServiceController();
-        const isServerConnected = localSc.account.isServerConnected();
-        if (!isServerConnected) {
-            console.warn('[NetService] Cannot get brokered candidate, not connected to account server.');
-            return;
-        }
-        const isPeerOnline = await localSc.account.isPeerOnline(fingerprint);
-        if (!isPeerOnline) {
-            console.warn('[NetService] Cannot get brokered candidate, peer is offline.');
-            return;
-        }
-        await localSc.account.requestPeerConnect(fingerprint, addresses, port);
-    }
-
     @assertServiceRunning
     public async getCandidates(fingerprint?: string): Promise<PeerCandidate[]> {
         const candidates: PeerCandidate[] = [];
@@ -689,11 +610,7 @@ export class NetService extends Service {
     @serviceStartMethod
     public async start() {
         const promises: Promise<void>[] = [];
-        for (const [type, connectionInterface] of this.connectionInterfaces) {
-            if (!this.isConnectionInterfaceEnabled(type)) {
-                console.log(`[NetService] Skipping start for disabled interface: ${type}`);
-                continue;
-            }
+        for (const connectionInterface of this.connectionInterfaces.values()) {
             promises.push(connectionInterface.start());
         }
         await Promise.all(promises);

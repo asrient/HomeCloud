@@ -6,9 +6,9 @@ HomeCloud is a TypeScript monorepo for peer-to-peer multi-device connectivity (f
 
 **Packages:**
 
-- **`appShared/`** — Core library: abstract service interfaces, RPC protocol, crypto, discovery, types. Compiles to `dist/` and is consumed by all other packages as `"shared"`.
+- **`appShared/`** — Core library: abstract service interfaces, RPC protocol, crypto, UDP networking, types. Compiles to `dist/` and is consumed by all other packages as `"shared"`.
 - **`web/`** — Next.js 15 frontend for the desktop Electron app (React 18, Tailwind, shadcn/ui New York style, Radix UI). Statically exported to `out/` and loaded inside Electron — not a standalone website.
-- **`mobile/`** — Expo SDK 54 app (React Native, Expo Router v6 file-based routing). Has a custom native module `modules/superman/` (Kotlin + Swift) for TCP/UDP sockets, file system access, and thumbnails.
+- **`mobile/`** — Expo SDK 54 app (React Native, Expo Router v6 file-based routing). Has a custom native module `modules/superman/` (Kotlin + Swift) for UDP sockets, file system access, and thumbnails.
 - **`desktop/`** — Electron 38 app via electron-forge. Includes C++/Objective-C native addons in `addons/` built with node-gyp. The `web/` package provides its UI — Electron loads the static export from `web/out/`.
 - **`authServer/`** — Express 5 API + WebSocket broker. MongoDB, Redis, JWT auth, Zod validation. Brokers P2P connections and manages accounts — never relays user data.
 
@@ -68,9 +68,8 @@ All platforms (desktop, mobile) share the same layered architecture defined in `
    - `onIncomingConnection(callback)`
    - `onCandidateAvailable(callback)`
 
-5. **Concrete transports:**
-   - **Local (TCP):** `TCPInterface` — Desktop uses `node:net`, mobile uses the `superman` native module. Discovered via mDNS/Bonjour.
-   - **Web (UDP):** `WebcInterface` — Reliable UDP via the auth server relay for NAT traversal. Desktop uses `node:dgram`, mobile uses `superman` UDP. Uses `reUdpProtocol.ts` (SACK, adaptive RTO, AIMD congestion control).
+5. **Peer transport:**
+   - **Web Connect (UDP):** `WebcInterface` — Reliable UDP for both LAN and remote connections, with auth-server signaling for NAT traversal. Desktop uses `node:dgram`, mobile uses `superman` UDP. Uses `reUdpProtocol.ts` (SACK, adaptive RTO, AIMD congestion control). LAN setup exchanges private IPv4 addresses and UDP ports through the auth server; it does not support offline discovery.
 
 ### GenericDataChannel
 
@@ -90,17 +89,17 @@ interface GenericDataChannel {
 
 `NetService` is the connection manager. It maintains:
 
-- **`connectionInterfaces`** — Registered transports (local TCP + web UDP)
+- **`connectionInterfaces`** — Registered transport (Web Connect UDP)
 - **`connections`** — Primary active connection per peer fingerprint
-- **`standbyConnections`** — Secondary connections (e.g., a UDP connection when TCP is primary). When a higher-priority connection arrives, it becomes primary and the old one moves to standby. Standby connections close gracefully once both sides agree and no streams are active.
-- **`availableCandidates`** — Pool of `PeerCandidate` entries (with expiry) from all sources: mDNS discovery, relay server, cached addresses, and broker requests
+- **`standbyConnections`** — Secondary connections, including simultaneous connection attempts. Standby connections close gracefully once both sides agree and no streams are active.
+- **`availableCandidates`** — Pool of expiring `PeerCandidate` entries from account-server peer-online notifications
 
 When `getRemoteServiceController(fingerprint)` is called:
 1. Return existing connection if one exists
-2. Gather candidates from all transports + cache, sorted by priority (local > web)
+2. Gather UDP candidates for online account peers and cached peer-online notifications
 3. Try each candidate in order — first successful `GenericDataChannel` wins
 4. Wrap in `RPCPeer` → `RPCControllerProxy` → return as a `ServiceController`
-5. If all fail, request the auth server to broker a connection (tells the remote peer to connect back)
+5. If all fail, reject the connection attempt; automatic reconnects retry for opted-in peers
 
 ### Service Decorators
 
@@ -150,7 +149,7 @@ Each app provides platform-specific implementations of abstract interfaces defin
 ### Native Code
 
 - **Desktop addons** (`desktop/addons/`): Platform-conditional C++/ObjC files compiled via `binding.gyp`. macOS: `*Mac.mm`, Windows: `*Win.cpp`. No empty stubs — files only exist for their target platform.
-- **Mobile native module** (`mobile/modules/superman/`): Expo module with Kotlin (Android) and Swift (iOS) implementations for TCP/UDP, thumbnails, file system, and permissions.
+- **Mobile native module** (`mobile/modules/superman/`): Expo module with Kotlin (Android) and Swift (iOS) implementations for UDP, thumbnails, file system, and permissions.
 
 ### Environment Variables
 
