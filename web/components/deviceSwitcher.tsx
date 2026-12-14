@@ -15,22 +15,14 @@ import {
     DropdownMenuItem,
 } from "@/components/ui/dropdown-menu"
 import { useOnboardingStore } from "@/components/hooks/useOnboardingStore";
-import { CircleSlash2, Wifi, Signal, ChevronsUpDown } from "lucide-react";
-import { ConnectionType } from "@/lib/enums";
+import { CircleSlash2, Signal, ChevronsUpDown } from "lucide-react";
 import { useAccountState } from "./hooks/useAccountState";
 
 export const ConnectionIcon = ({ connection, size }: { connection: ConnectionInfo | null, size?: number }) => {
     if (!connection) {
         return <CircleSlash2 className='text-red-500' size={size} />
     }
-    switch (connection.connectionType) {
-        case ConnectionType.LOCAL: {
-            return <Wifi className='text-green-500' size={size} />
-        }
-        case ConnectionType.WEB: {
-            return <Signal className='text-blue-500' size={size} />
-        }
-    }
+    return <Signal className='text-blue-500' size={size} />
 }
 
 export const DeviceItem = ({

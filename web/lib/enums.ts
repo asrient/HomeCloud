@@ -47,7 +47,6 @@ export enum ThemedIconName {
 
 export enum ConnectionType {
     WEB = "web",
-    LOCAL = "local"
 }
 
 export enum RemoteAppWindowAction {

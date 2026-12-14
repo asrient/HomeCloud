@@ -1,5 +1,3 @@
-export const CON_IFACE_PREF_KEY = 'conIface_';
-
 export interface ProxyHandlers {
     methodCall: (fqn: string, args: any[]) => Promise<any>;
     signalSubscribe: (fqn: string) => void;
@@ -11,8 +9,6 @@ export type SignalMetadata = {
     isExposed: boolean;
     isAllowAll: boolean;
 }
-
-export const DEFAULT_AGENT_PORT = 7736;
 
 export interface GenericDataChannel {
     send: (data: Uint8Array) => Promise<void>;
@@ -139,23 +135,14 @@ export enum OptionalType {
 
 export enum ConnectionType {
     WEB = "web",
-    LOCAL = "local",
 }
 
 export type PeerCandidate = {
     fingerprint: string;
-    deviceName?: string;
-    iconKey?: string;
     data?: any;
     connectionType: ConnectionType;
     expiry?: number;
     priority?: number;
-}
-
-export type PeerConnectRequest = {
-    fingerprint: string;
-    addresses: string[];
-    port: number;
 }
 
 export enum UITheme {
@@ -199,13 +186,6 @@ export const PeerInfoSchema = Sch.Typed('PeerInfo', Sch.Object({
     iconKey: Sch.NullableString,
 }, ['deviceName', 'fingerprint', 'version', 'deviceInfo']));
 
-export type BonjourTxt = {
-    ver: string;
-    icn: string;
-    nme: string;
-    fpt: string;
-}
-
 export type NativeButtonConfig = {
     text: string;
     type?: "primary" | "default" | "danger";
@@ -229,7 +209,6 @@ export enum StoreNames {
     FILES = "files",
     PHOTOS = "photos",
     ACCOUNT = "account",
-    DISCOVERY_CACHE = "discovery_cache",
 }
 
 export type DefaultDirectories = {

@@ -79,7 +79,7 @@ All data transfers between your devices (files, photos, clipboard content, media
 
 ### 4.2 Local Network (LAN)
 
-On the same Wi-Fi network, devices discover each other using mDNS (Bonjour) and connect directly over TCP. Only the device name, a truncated fingerprint, version, and icon identifier are broadcast on the local network.
+On the same Wi-Fi network, devices use the account server to exchange their private IPv4 addresses and UDP ports, then connect directly over UDP. The server facilitates connection setup only; files and other peer data stay on the local network. Devices do not broadcast mDNS service advertisements.
 
 ### 4.3 Remote Connections (Over the Internet)
 
@@ -135,10 +135,10 @@ HomeCloud requests the following permissions on your device, each directly relat
 
 | Permission | Purpose |
 |---|---|
-| Local Network Access | Discover and connect to other HomeCloud devices on your Wi-Fi network |
+| Local Network Access | Connect directly to other HomeCloud devices on your Wi-Fi network over UDP |
 | Photo Library Access | Browse and send photos to your other devices |
 | File/Document Access | Browse and transfer files between devices |
-| Network State & Wi-Fi State (Android) | Detect network availability for device discovery |
+| Network State & Wi-Fi State (Android) | Detect network availability for peer connections |
 | Storage Access (Android) | Access files for transfer between devices |
 
 ### 8.2 Desktop (macOS & Windows)
@@ -148,7 +148,7 @@ The desktop App accesses:
 - **System information** (OS, battery, disk space) to display on connected devices
 - **Clipboard** content (text, images, file paths) when you explicitly share it or a connected device requests it
 - **Media playback** information and controls (track info, play/pause, volume) for remote control from connected devices
-- **Local network** for device discovery via mDNS
+- **Local network** for direct UDP connections to your other devices
 
 All access is limited to data you choose to share. The App does **not** run background scans, index your files, or access data without user-initiated action.
 

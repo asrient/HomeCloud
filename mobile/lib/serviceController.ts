@@ -1,7 +1,6 @@
 import ServiceController from "shared/controller";
 import { ConnectionInterface, NetService } from "shared/netService";
 import { ScreenService } from "shared/screenService";
-import TCPInterface from "./services/tcpInterface";
 import { ConnectionType } from "shared/types";
 import MobileSystemService from "./services/systemService";
 import MobileThumbService from "./services/thumbService";
@@ -13,8 +12,6 @@ import MobileWebcInterface from "./services/webcInterface";
 import { TerminalService } from "shared/terminalService";
 import MobileAppService from "./services/appService";
 import { WorkflowService } from "shared/workflowService";
-
-const TCP_PORT = 7736;
 
 export default class MobileServiceController extends ServiceController {
     public override net = NetService.getInstance<NetService>();
@@ -44,7 +41,6 @@ export default class MobileServiceController extends ServiceController {
         this.screen.init();
         this.net.init(new Map<ConnectionType, ConnectionInterface>(
             [
-                [ConnectionType.LOCAL, new TCPInterface(TCP_PORT)],
                 [ConnectionType.WEB, new MobileWebcInterface()],
             ]
         ));

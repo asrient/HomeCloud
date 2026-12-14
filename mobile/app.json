@@ -58,13 +58,7 @@
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
         },
-        "NSBonjourServices": [
-          "homecloud._tcp.",
-          "_homecloud._tcp.",
-          "_homecloud._tcp",
-          "homecloud._tcp"
-        ],
-        "NSLocalNetworkUsageDescription": "Find and connect to your other HomeCloud devices over wifi.",
+        "NSLocalNetworkUsageDescription": "Connect to your other HomeCloud devices over wifi.",
         "UISupportsDocumentBrowser": true,
         "UIFileSharingEnabled": true,
         "LSSupportsOpeningDocumentsInPlace": true
@@ -75,7 +69,6 @@
       "permissions": [
         "android.permission.ACCESS_NETWORK_STATE",
         "android.permission.ACCESS_WIFI_STATE",
-        "android.permission.CHANGE_WIFI_MULTICAST_STATE",
         "android.permission.MANAGE_EXTERNAL_STORAGE"
       ],
       "adaptiveIcon": {

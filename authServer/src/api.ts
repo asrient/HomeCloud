@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { getFn, getTokenContextOrThrow, postFn } from './expressHelper';
-import { assertAccountPeer, assertPeerById, createWebcInit, getPeersForAccount, healthCheck, isPeerOnline, linkPeer, removePeer, deleteAccount, relayWebcLocal, updatePeer, verifyLink, requestPeerConnect } from './lib';
-import { AccountLinkRequest, AccountLinkVerifyRequest, PeerInfo, WebcInitRequest, PeerFingerprintOptional, Peer, PeerFingerprint, WebcLocalPeerData, PeerConnectRequest } from './types';
-import { AccountLinkRequestSchema, AccountLinkVerifyRequestSchema, PeerInfoSchema, WebcInitRequestSchema, PeerFingerprintOptionalSchema, PeerFingerprintSchema, WebcLocalPeerDataSchema, PeerConnectRequestSchema } from './schema';
+import { assertAccountPeer, assertPeerById, createWebcInit, getPeersForAccount, healthCheck, isPeerOnline, linkPeer, removePeer, deleteAccount, relayWebcLocal, updatePeer, verifyLink } from './lib';
+import { AccountLinkRequest, AccountLinkVerifyRequest, PeerInfo, WebcInitRequest, PeerFingerprintOptional, Peer, PeerFingerprint, WebcLocalPeerData } from './types';
+import { AccountLinkRequestSchema, AccountLinkVerifyRequestSchema, PeerInfoSchema, WebcInitRequestSchema, PeerFingerprintOptionalSchema, PeerFingerprintSchema, WebcLocalPeerDataSchema } from './schema';
 import { auth, requireAuth } from './middlewares';
 import { isLocalIp, isLoopbackIp } from './utils';
 
@@ -74,12 +74,5 @@ appRouter.post('/webc/local', postFn<WebcLocalPeerData>(async (data, req) => {
     }
     return relayWebcLocal(peerId, data.pin, filteredAddresses, data.port);
 }, WebcLocalPeerDataSchema));
-
-
-appRouter.post('/peer/hello', postFn<PeerConnectRequest>(async (data, req) => {
-    const { accountId, peerId } = getTokenContextOrThrow(req);
-    const targetPeer = await assertAccountPeer(accountId, data.fingerprint);
-    return requestPeerConnect(peerId, targetPeer, data.addresses, data.port);
-}, PeerConnectRequestSchema));
 
 export default appRouter;

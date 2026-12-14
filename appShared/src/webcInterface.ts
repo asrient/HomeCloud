@@ -2,7 +2,7 @@ import { ReDatagram } from "./reUdpProtocol";
 import { DatagramCompat } from "./compat";
 import { ConnectionInterface } from "./netService";
 import { ConnectionType, GenericDataChannel, PeerCandidate, WebcInit, WebcPeerData, WebcReject } from "./types";
-import { filterValidBonjourIps, safeIp } from "./utils";
+import { safeIp } from "./utils";
 
 
 /*
@@ -181,18 +181,18 @@ export class UdpConnection {
 
         this.hasTriedLocalRelay = true;
 
-        const localAddresses = await this.getLocalAddresses();
-        const localPort = this.getLocalPort();
-
-        if (!localAddresses.length || !localPort) {
-            console.warn(`[WebC:${this.tag}] Cannot request local relay: no local addresses or port available.`);
-            this.terminate('No local addresses available for local relay.');
-            return false;
-        }
-
-        console.debug(`[WebC:${this.tag}] Same network detected, requesting local relay.`);
-
         try {
+            const localAddresses = await this.getLocalAddresses();
+            const localPort = this.getLocalPort();
+
+            if (!localAddresses.length || !localPort) {
+                console.warn(`[WebC:${this.tag}] Cannot request local relay: no local addresses or port available.`);
+                this.terminate('No local addresses available for local relay.');
+                return false;
+            }
+
+            console.debug(`[WebC:${this.tag}] Same network detected, requesting local relay.`);
+
             const localSc = modules.getLocalServiceController();
             await localSc.account.requestWebcLocal(this.pin, localAddresses, localPort);
             console.log(`[WebC:${this.tag}] Local relay request sent, waiting for new peer data...`);
@@ -285,24 +285,7 @@ export abstract class WebcInterface extends ConnectionInterface {
 
     abstract createDatagramSocket(): DatagramCompat;
 
-    /**
-     * Get local network addresses for local relay fallback.
-     * Default implementation tries the LOCAL (TCP) connection interface.
-     * Override in platform subclasses for independent IP discovery.
-     */
-    protected async getLocalAddresses(): Promise<string[]> {
-        try {
-            const localSc = modules.getLocalServiceController();
-            const tcpInterface = localSc.net.getConnectionInterface(ConnectionType.LOCAL);
-            if (tcpInterface) {
-                const addrs = filterValidBonjourIps(tcpInterface.getServiceAddresses());
-                if (addrs.length > 0) return addrs;
-            }
-        } catch (err) {
-            console.warn('[WebCInterface] Failed to get local addresses from LOCAL interface:', err);
-        }
-        return [];
-    }
+    protected abstract getLocalAddresses(): Promise<string[]>;
 
     onIncomingConnection(callback: (dataChannel: GenericDataChannel) => void) {
         this.onIncomingConnectionCallback = callback;

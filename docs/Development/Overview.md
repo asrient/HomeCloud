@@ -15,7 +15,7 @@ HomeCloud/
 └── tools/        # Utility scripts
 ```
 
-`appShared` is the foundation. It defines services, the RPC protocol, mDNS discovery, and crypto primitives. Both `desktop` and `mobile` implement these abstract services with platform-specific code. The `web` frontend is a Next.js static site that gets embedded into the desktop Electron app. The `authServer` handles account management and connection brokering.
+`appShared` is the foundation. It defines services, the RPC protocol, reliable UDP networking, and crypto primitives. Both `desktop` and `mobile` implement these abstract services with platform-specific code. The `web` frontend is a Next.js static site that gets embedded into the desktop Electron app. The `authServer` handles account management and connection brokering.
 
 ## Prerequisites
 
@@ -26,7 +26,7 @@ HomeCloud/
 
 ## appShared — Core Library
 
-Platform-agnostic TypeScript library consumed by all other packages. Defines abstract service interfaces (files, photos, system, thumbnails, networking, accounts), the RPC protocol, mDNS discovery, and cryptographic identity.
+Platform-agnostic TypeScript library consumed by all other packages. Defines abstract service interfaces (files, photos, system, thumbnails, networking, accounts), the RPC protocol, reliable UDP networking, and cryptographic identity.
 
 ```bash
 cd appShared
@@ -36,6 +36,10 @@ npm run watch      # watch mode for development
 ```
 
 **always build appShared first** before working on anything else.
+
+All peer connections use Web Connect (UDP), including on a LAN. Establishing a connection requires linked accounts and connectivity to the auth server's HTTP, WebSocket, and UDP services. For peers sharing a public IP, the server exchanges their private IPv4 addresses and UDP ports; payloads then travel directly over the LAN.
+
+After building `appShared` and `nodeShared` with `npm run tsc` in each package, run `npm test` in `nodeShared` for focused networking regression tests.
 
 ## Desktop — Electron App
 

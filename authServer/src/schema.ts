@@ -27,7 +27,6 @@ export const WebSocketEventSchema = z.enum([
     "peer_removed",
     "peer_online",
     "auth_error",
-    "connect_request",
 ]);
 
 export const WebSocketActionSchema = z.enum([
@@ -86,13 +85,6 @@ export const PeerFingerprintOptionalSchema = z.object({
 // Peer fingerprint required schema
 export const PeerFingerprintSchema = z.object({
     fingerprint: z.string(),
-}).strict();
-
-// Peer connect request schema (used for both API request and WebSocket event payload)
-export const PeerConnectRequestSchema = z.object({
-    fingerprint: z.string(),
-    addresses: z.array(z.string()),
-    port: z.number(),
 }).strict();
 
 // Webc local peer data schema (request for local relay)

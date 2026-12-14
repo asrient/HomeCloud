@@ -78,20 +78,17 @@ All options can be passed as CLI arguments or environment variables. CLI argumen
 | `--name` | `-n` | `DEVICE_NAME` | No | Display name for this server (default: OS hostname) |
 | `--data-dir` | `-d` | `HC_DATA_DIR` | No | Data directory (default: `~/.hcServerData`) |
 | `--cache-dir` | | `HC_CACHE_DIR` | No | Cache directory (default: system temp) |
-| `--port` | | `TCP_PORT` | No | TCP port for P2P connections (default: 7736) |
 | `--api-url` | | `API_SERVER_URL` | No | API server URL |
 
 ## Ports
 
-- **7736/tcp**: P2P connections and local network discovery
-
-Make sure this port is accessible if you want other devices on your local network to discover the server automatically.
+Allow HTTPS/WSS to the account server and UDP to its connection broker (port **9669** by default) and other peers. Peer UDP sockets use dynamically assigned ports; there is no fixed inbound peer port to configure. Account-server connectivity is required to establish connections, including on the LAN.
 
 ## FAQ
 
 **Server not showing up on other devices?**
 - Ensure the server is running and signed into the same account.
-- Check that port 7736 is not blocked by a firewall.
+- Check that the firewall allows UDP traffic to the broker and between peers.
 
 **Can I run the server on a Raspberry Pi?**
 - Yes. As long as Node.js 20+ is available, the server runs on any platform including ARM devices like Raspberry Pi.

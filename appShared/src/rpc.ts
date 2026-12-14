@@ -770,7 +770,7 @@ export class RPCPeer {
         try {
             await this.opts.dataChannel.send(framed);
             // A successful send proves the data channel is alive.
-            // The underlying transport (ReUDP/TCP) handles dead-peer detection.
+            // The underlying ReUDP transport handles dead-peer detection.
             this.lastPingReceived = Date.now();
         } catch (e) {
             if (!this.isClosed) {

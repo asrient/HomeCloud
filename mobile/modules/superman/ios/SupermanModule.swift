@@ -2,7 +2,6 @@ import ExpoModulesCore
 
 public class SupermanModule: Module {
   // Networking components
-  private let tcpNetworking = TcpNetworking()
   private let udpNetworking = UdpNetworking()
   private let thumbnailGenerator = ThumbnailGenerator()
   
@@ -17,9 +16,6 @@ public class SupermanModule: Module {
     
     // Set up event closures for networking classes
     OnCreate {
-      self.tcpNetworking.sendEvent = { [weak self] name, body in
-        self?.sendEvent(name, body)
-      }
       self.udpNetworking.sendEvent = { [weak self] name, body in
         self?.sendEvent(name, body)
       }
@@ -34,28 +30,6 @@ public class SupermanModule: Module {
     // is by default dispatched on the different thread than the JavaScript runtime runs on.
     AsyncFunction("generateThumbnailJpeg") { (fileUri: String, promise: Promise) in
       self.thumbnailGenerator.generateThumbnail(fileUri: fileUri, promise: promise)
-    }
-
-    // TCP Client functions
-    AsyncFunction("tcpConnect") { (host: String, port: Int, promise: Promise) in
-      self.tcpNetworking.connect(host: host, port: port, promise: promise)
-    }
-
-    AsyncFunction("tcpSend") { (connectionId: String, data: Data, promise: Promise) in
-      self.tcpNetworking.send(connectionId: connectionId, data: data, promise: promise)
-    }
-
-    AsyncFunction("tcpClose") { (connectionId: String, promise: Promise) in
-      self.tcpNetworking.close(connectionId: connectionId, promise: promise)
-    }
-
-    // TCP Server functions
-    AsyncFunction("tcpStartServer") { (port: Int, promise: Promise) in
-      self.tcpNetworking.startServer(port: port, promise: promise)
-    }
-
-    AsyncFunction("tcpStopServer") { (promise: Promise) in
-      self.tcpNetworking.stopServer(promise: promise)
     }
 
     // UDP Socket functions
@@ -173,6 +147,6 @@ public class SupermanModule: Module {
     }
 
     // Events
-    Events("tcpData", "tcpError", "tcpClose", "tcpIncomingConnection", "udpMessageBatch", "udpError", "udpListening", "udpClose")
+    Events("udpMessageBatch", "udpError", "udpListening", "udpClose")
   }
 }

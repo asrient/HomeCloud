@@ -48,15 +48,13 @@
     </Application>
   </Applications>
   <Extensions>
-    <!-- Firewall rules for Win32 sockets (Node.js dgram/net).
+    <!-- Firewall rules for Win32 sockets (Node.js dgram).
          MSIX AppContainer doesn't apply internetClientServer to Winsock calls,
-         so we need explicit firewall exceptions for inbound TCP/UDP. -->
+         so we need explicit firewall exceptions for inbound UDP. -->
     <desktop2:Extension Category="windows.firewallRules">
       <desktop2:FirewallRules Executable="app\{{AppExecutable}}">
         <!-- Inbound UDP for WebC hole-punching (peer-to-peer) -->
         <desktop2:Rule Direction="in" IPProtocol="UDP" Profile="all" />
-        <!-- Inbound TCP for local network connections (LAN discovery, RPC) -->
-        <desktop2:Rule Direction="in" IPProtocol="TCP" Profile="all" />
       </desktop2:FirewallRules>
     </desktop2:Extension>
   </Extensions>

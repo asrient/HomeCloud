@@ -1,6 +1,5 @@
 import ServiceController from "shared/controller";
 import { ConnectionInterface, NetService } from "shared/netService";
-import TCPInterface from "nodeShared/tcpInterface";
 import { ConnectionType } from "shared/types";
 import DesktopSystemService from "./system/systemService";
 import DesktopThumbService from "./thumb/thumbService";
@@ -13,9 +12,6 @@ import DesktopAppService from "./appService";
 import DesktopScreenService from "./screen/screenService";
 import NodeTerminalService from "nodeShared/terminal/terminalService";
 import NodeWorkflowService from "nodeShared/workflow/workflowService";
-import DesktopDiscovery from "./discovery";
-
-const TCP_PORT = 7736;
 
 export default class DesktopServiceController extends ServiceController {
 
@@ -46,7 +42,6 @@ export default class DesktopServiceController extends ServiceController {
         await this.workflow.init();
         this.net.init(new Map<ConnectionType, ConnectionInterface>(
             [
-                [ConnectionType.LOCAL, new TCPInterface(TCP_PORT, new DesktopDiscovery(TCP_PORT))],
                 [ConnectionType.WEB, new DesktopWebcInterface()]
             ]
         ));

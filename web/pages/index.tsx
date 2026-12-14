@@ -1,6 +1,6 @@
 import Head from 'next/head'
 import { PageBar, PageContent, MenuButton, MenuGroup } from "@/components/pagePrimatives";
-import { ConnectionType, ThemedIconName } from '@/lib/enums'
+import { ThemedIconName } from '@/lib/enums'
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { SortBy, Group } from '@/components/filesView';
 import { useFolder } from '@/components/hooks/useFolders';
@@ -110,7 +110,7 @@ const PeerInfoHero = ({ peer, isThisDevice }: { peer: PeerInfo, isThisDevice: bo
               {
                 !isThisDevice && <div className='flex items-center flex-row justify-center w-max gap-1'>
                   <ConnectionIcon connection={connection} size={14} />
-                  <span>{!!connection ? (connection.connectionType === ConnectionType.LOCAL ? 'Local Network' : 'Web Connect') : 'Offline'}</span>
+                  <span>{connection ? 'Web Connect' : 'Offline'}</span>
                 </div>
               }
             </div>

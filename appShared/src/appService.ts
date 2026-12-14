@@ -1,5 +1,5 @@
 import { Service, serviceStartMethod, serviceStopMethod, exposed, info, input, output, allowAll, withContext, wfApi, getMethodInfo } from "./servicePrimatives";
-import { MethodContext, MethodInfo, Sch, PeerInfo, PeerInfoSchema, StoreNames, SignalEvent, NativeButtonConfig, CON_IFACE_PREF_KEY, MCP_AUTO_START_PREF_KEY } from "./types";
+import { MethodContext, MethodInfo, Sch, PeerInfo, PeerInfoSchema, StoreNames, SignalEvent, NativeButtonConfig, MCP_AUTO_START_PREF_KEY } from "./types";
 import ConfigStorage from "./storage";
 import { getIconKey } from "./utils";
 import Signal from "./signals";
@@ -54,8 +54,7 @@ export class AppService extends Service {
     }
 
     protected isUserPrefKey(key: string): boolean {
-        return key.startsWith(CON_IFACE_PREF_KEY)
-            || key === MCP_AUTO_START_PREF_KEY;
+        return key === MCP_AUTO_START_PREF_KEY;
     }
 
     protected shouldAutoConnectPeer(peer: PeerInfo): boolean {

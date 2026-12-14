@@ -127,8 +127,8 @@ function getIgnorePatterns(platform) {
 /**
  * Generates AppxManifest.xml from the template with the correct values.
  * This is needed to declare network capabilities (privateNetworkClientServer,
- * internetClientServer) required for local network features like mDNS, TCP server,
- * and UDP sockets that the default auto-generated manifest doesn't include.
+ * internetClientServer) required for local and remote UDP sockets that the
+ * default auto-generated manifest doesn't include.
  */
 function generateMsixManifest(arch) {
   const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf-8'));

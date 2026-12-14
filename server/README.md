@@ -70,12 +70,11 @@ All options can be passed as CLI arguments or environment variables. CLI argumen
 | `--name` | `-n` | `DEVICE_NAME` | No | Display name for this server (default: OS hostname) |
 | `--data-dir` | `-d` | `HC_DATA_DIR` | No | Data directory (default: `~/.hcServerData`) |
 | `--cache-dir` | | `HC_CACHE_DIR` | No | Cache directory (default: system temp) |
-| `--port` | | `TCP_PORT` | No | TCP port for P2P connections (default: 7736) |
 | `--api-url` | | `API_SERVER_URL` | No | API server URL |
 
 ## Ports
 
-- **7736/tcp** — P2P connections (local network discovery)
+Allow HTTPS/WSS to the account server and UDP to its connection broker (port **9669** by default) and other peers. Peer UDP sockets use dynamically assigned ports; there is no fixed inbound peer port to configure. Account-server connectivity is required to establish connections, including on the LAN.
 
 ## What it does
 

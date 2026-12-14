@@ -2,7 +2,7 @@ import Signal from "./signals";
 import { HttpClientCompat, WsClientCompat } from "./compat";
 import { Service, serviceStartMethod, serviceStopMethod } from "./servicePrimatives";
 import ConfigStorage from "./storage";
-import { AccountLinkResponse, AccountLinkVerifyResponse, PeerConnectRequest, PeerInfo, StoreNames, WebcInit, WebcPeerData, WebcReject } from "./types";
+import { AccountLinkResponse, AccountLinkVerifyResponse, PeerInfo, StoreNames, WebcInit, WebcPeerData, WebcReject } from "./types";
 import CustomError, { ErrorCode, ErrorType } from "./customError";
 import { fp } from "./utils";
 
@@ -22,7 +22,6 @@ enum WebSocketEvent {
     PEER_REMOVED = "peer_removed",
     PEER_ONLINE = "peer_online",
     AUTH_ERROR = "auth_error",
-    PEER_CONNECT_REQUEST = "connect_request",
 }
 
 enum WebSocketAction {
@@ -52,8 +51,6 @@ export class AccountService extends Service {
     public accountLinkSignal = new Signal<[boolean]>();
 
     public websocketConnectionSignal = new Signal<[boolean]>();
-
-    public peerConnectRequestSignal = new Signal<[PeerConnectRequest]>();
 
     private buildApiUrl(path: string, params?: Record<string, string | number>): URL {
         const baseUrl = modules.config.SERVER_URL;
@@ -130,9 +127,6 @@ export class AccountService extends Service {
                 console.warn(`[AccountService] WebSocket auth error received.`);
                 this.resetToken();
                 this.webSocket.close();
-                break;
-            case WebSocketEvent.PEER_CONNECT_REQUEST:
-                this.peerConnectRequestSignal.dispatch(data as PeerConnectRequest);
                 break;
             default:
                 console.warn(`[AccountService] Unknown WebSocket event: ${event}`);
@@ -332,15 +326,6 @@ export class AccountService extends Service {
         await this.assertSuccess(resp, 'json');
         const respData = await resp.json();
         return respData.isOnline as boolean;
-    }
-
-    public async requestPeerConnect(fingerprint: string, addresses: string[], port: number): Promise<void> {
-        const resp = await this.postWithAuth("/api/peer/hello", {
-            fingerprint,
-            addresses,
-            port,
-        });
-        await this.assertSuccess(resp);
     }
 
     public async updatePeerInfo(peerInfo: PeerInfo): Promise<void> {

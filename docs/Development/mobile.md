@@ -1,6 +1,6 @@
 # Mobile — React Native / Expo
 
-Expo SDK 54 app with a custom native module (`superman`) for TCP/UDP networking, file system access, and thumbnails. Uses expo-router v6 with native tabs.
+Expo SDK 54 app with a custom native module (`superman`) for UDP networking, file system access, and thumbnails. Uses expo-router v6 with native tabs.
 
 ```bash
 cd mobile
@@ -114,7 +114,7 @@ The workflow includes a commented-out step to upload directly to Play Store. To 
 ---
 
 **Custom native module** — `modules/superman/`:
-Exposes TCP/UDP sockets, disk info, thumbnail generation, file system access, and storage permissions to JS. Platform code lives in `android/` and `ios/`.
+Exposes UDP sockets, disk info, thumbnail generation, file system access, and storage permissions to JS. Platform code lives in `android/` and `ios/`.
 
 **App structure:**
 

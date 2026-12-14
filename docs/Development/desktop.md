@@ -1,6 +1,6 @@
 # Desktop — Electron App
 
-Electron app with native C++/ObjC addons for platform-specific features (thumbnails, media control, system info). Uses `sequelize` + `sqlite3` for the photo library database, `bonjour-service`/`@homebridge/ciao` for mDNS discovery, and embeds the `web` frontend.
+Electron app with native C++/ObjC addons for platform-specific features (thumbnails, media control, system info). Uses `sequelize` + `sqlite3` for the photo library database, Web Connect (UDP) for local and remote peer connections, and embeds the `web` frontend.
 
 ```bash
 cd desktop
@@ -31,7 +31,6 @@ npm run publish    # publishes to GitHub Releases (draft)
 - `ThumbnailWin.cpp` — Windows thumbnail generation (only built on Windows)
 - `MediaControlWin.cpp` — Windows media transport controls
 - `SystemWin.cpp` — Windows system info
-- `DiscoveryWin.cpp` — Windows DNS-SD native discovery
 - `DatagramWin.cpp` — WinRT DatagramSocket for MSIX AppContainer
 - `AppContainerWin.cpp` — MSIX AppContainer detection
 
@@ -45,9 +44,7 @@ npm run publish    # publishes to GitHub Releases (draft)
 | `photos/` | Photo library with SQLite repository, EXIF metadata extraction, asset management |
 | `system/` | Device info, battery, clipboard, media control (mac/linux/win), volume control (mac/linux/win) |
 | `thumb/` | Thumbnail generation with per-platform generators |
-| `discovery.ts` | mDNS/Bonjour peer discovery |
-| `tcpInterface.ts` | LAN TCP connections |
-| `webcInterface.ts` | Remote connections via auth server |
+| `webcInterface.ts` | Local and remote UDP connections brokered by the auth server |
 
 **Build pipeline:** The desktop build embeds the web frontend by copying `web/out` → `desktop/assets/web` during packaging (handled by `forge.config.js`). Before packaging the desktop app, build the web project first.
 
@@ -153,7 +150,7 @@ Signed MSIX packages can be installed directly on Windows without the Store.
 
 ### MSIX manifest
 
-The MSIX uses a custom `AppxManifest.xml` template (`desktop/msix/AppxManifest.xml`) that declares network capabilities (`privateNetworkClientServer`, `internetClientServer`) needed for mDNS, TCP, and UDP sockets. The manifest is generated during packaging by `generateMsixManifest()` in `forge.config.js` and cleaned up after build.
+The MSIX uses a custom `AppxManifest.xml` template (`desktop/msix/AppxManifest.xml`) that declares network capabilities (`privateNetworkClientServer`, `internetClientServer`) needed for local and remote UDP sockets, plus an inbound UDP firewall rule. The manifest is generated during packaging by `generateMsixManifest()` in `forge.config.js` and cleaned up after build.
 
 The Windows SDK path is auto-detected at build time via `getWindowsKitPath()` — it scans installed SDK versions and uses the latest, avoiding mismatches between the manifest's `MinVersion` and the installed SDK.
 

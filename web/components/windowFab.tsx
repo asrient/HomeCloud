@@ -133,9 +133,7 @@ export default function WindowFab({
             <DialogDescription>
               Streaming over&nbsp;
               {
-                connectionType === ConnectionType.LOCAL ? 'Local Network' :
-                  connectionType === ConnectionType.WEB ? 'Web Connect' :
-                    'Local'
+                connectionType === ConnectionType.WEB ? 'Web Connect' : 'Local'
               }.
             </DialogDescription>
           </DialogHeader>
